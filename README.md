@@ -1,9 +1,12 @@
 # mall-api-test：真实开源商城的接口自动化 + 数据库断言测试框架
 
+[![CI](https://github.com/FourVisions/mall-api-test/actions/workflows/ci.yml/badge.svg)](https://github.com/FourVisions/mall-api-test/actions/workflows/ci.yml)
+
 基于 `pytest + requests + pymysql`，对本地部署的开源商城系统 **litemall** 做接口自动化测试，
 并通过查数据库验证“下单 → 订单落库 / 库存扣减 / 优惠券核销 / 金额一致 / 取消订单恢复”的数据一致性。
 
 - 被测系统：[linlinjava/litemall](https://github.com/linlinjava/litemall)（Spring Boot 2.1.5 + MyBatis + MySQL，自带 Swagger）
+- 持续集成：**GitHub Actions**，每次 push 自动在云端起 MySQL + 打包启动 litemall + 跑全部用例
 - 接口用例：**170 条**，覆盖 **43 / 243** 个接口（认证、商品、目录、地址、购物车、优惠券、订单）
 - 数据库断言：下单、取消订单、运费规则、优惠券门槛共 26 条用例同时断言接口返回和 MySQL 表数据
 - 真实发现：**10 条**探索性发现/待确认问题，见 [docs/缺陷记录.md](docs/缺陷记录.md)
@@ -172,6 +175,22 @@ allure open allure-report
 - pytest-html 报告：`report.html`（每次运行自动生成，已被 `.gitignore` 忽略）
 - Allure 报告：`allure-results/` → `allure-report/`（同上不入库）
 
+## 持续集成（GitHub Actions）
+
+配置文件 `.github/workflows/ci.yml`：每次 push 到 `main` 自动在 `ubuntu-latest` 上执行：
+
+1. 启动 MySQL 8 服务容器，克隆 litemall 源码，安装 JDK 8；
+2. 缓存 `~/.m2` 后用 Maven 打包 litemall；
+3. 导入 3 个 SQL 文件（建库、34 张表、种子数据）；
+4. 后台启动 litemall 并轮询 8080 直到就绪；
+5. 安装 Python 依赖、生成 CI 环境的 `.env`（只含公开测试账号）；
+6. 运行 `python -m pytest --alluredir=allure-results`；
+7. 无论成功失败都上传 `report.html`、`allure-results/`、`litemall.log` 作为 Artifact。
+
+> CI 第一次运行在英文环境失败了 4 条：用例断言了中文校验提示“不能为null”，而 CI 英文 JVM 返回的是
+> “must not be null”。把断言改为“`errno=402` + 包含 `null` 关键词”后全部通过，并加上 CI 徽章。
+> 这个过程本身也说明：断言不要依赖本地语言/时区等环境相关文案。
+
 ## 真实测试发现
 
 完整复现步骤和源码分析见 [docs/缺陷记录.md](docs/缺陷记录.md)，摘要：
@@ -208,7 +227,7 @@ allure open allure-report
 
 - **接口覆盖率有限**：17.7%，未覆盖后台商品/订单/优惠券的增删改接口、订单发货/退款、团购等；
 - **只覆盖单账号单用户**：缺少用户隔离、越权访问（A 用户操作 B 用户订单）类用例；
-- **没有做自动化 CI**：目前本地手动执行 pytest；
+- **CI 中未生成 Allure HTML 报告**：CI 只上传 `report.html` 与 `allure-results/` 原始结果，Allure HTML 需在本地 `allure generate` 生成；
 - **用例依赖种子数据**：断言里用到种子商品 id（1006002）、优惠券（id=2）等，重新导库后需保持一致；
 - **没有测性能和并发**：库存超卖、并发下单等需要压测工具（JMeter/Locust）验证；
 - **前端未部署**：只测接口层，未做 UI 自动化。
