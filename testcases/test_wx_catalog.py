@@ -46,7 +46,7 @@ class TestWxCatalog:
         """不传 id：errno=402，提示参数不能为 null"""
         body = wx_catalog_api.request("GET", "/wx/catalog/current").json()
         assert body["errno"] == 402
-        assert "不能为null" in body["errmsg"]
+        assert "null" in body["errmsg"].lower()  # 文案随 JVM 语言变化，只断言关键词
 
     def test_all_catalog(self, wx_catalog_api):
         """all：返回所有分类，包含 allList 映射"""

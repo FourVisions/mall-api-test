@@ -162,7 +162,7 @@ class TestWxGoodsDetail:
         """不传 id：errno=402，提示参数不能为 null"""
         body = wx_goods_api.request("GET", "/wx/goods/detail").json()
         assert body["errno"] == 402
-        assert "不能为null" in body["errmsg"]
+        assert "null" in body["errmsg"].lower()  # 文案随 JVM 语言变化，只断言关键词
 
     def test_related_success(self, wx_goods_api):
         """同类推荐：返回总数 > 0，默认每页 6 条"""

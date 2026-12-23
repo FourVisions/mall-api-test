@@ -363,7 +363,7 @@ class TestOrderSubmitErrors:
         body = wx_order_api.request("GET", "/wx/order/detail", token=wx_token,
                                     token_header=WX_TOKEN_HEADER).json()
         assert body["errno"] == 402
-        assert "不能为null" in body["errmsg"]
+        assert "null" in body["errmsg"].lower()  # 文案随 JVM 语言变化，只断言关键词
 
     def test_list_and_detail_without_token(self, wx_order_api):
         """不带 token 查订单列表/详情：errno=501 请登录"""

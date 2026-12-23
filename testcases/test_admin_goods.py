@@ -77,7 +77,7 @@ class TestAdminGoods:
         """不传 id：errno=402，提示参数不能为 null"""
         body = admin_goods_api.request("GET", "/admin/goods/detail", token=admin_token).json()
         assert body["errno"] == 402
-        assert "不能为null" in body["errmsg"]
+        assert "null" in body["errmsg"].lower()  # 文案随 JVM 语言变化：中文“不能为null”/英文“must not be null”
 
     def test_cat_and_brand(self, admin_goods_api, admin_token):
         """分类和品牌下拉数据：返回非空的 categoryList 和 brandList"""
