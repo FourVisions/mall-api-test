@@ -3,4 +3,5 @@ pytest-html==4.2.0
 requests==2.32.4
 python-dotenv==1.2.2
 pymysql
+cryptography
 allure-pytest
