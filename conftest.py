@@ -13,7 +13,12 @@ pytest 会自动调用它并把返回值传进用例。
 import pytest
 
 from api.admin_auth_api import AdminAuthApi
+from api.admin_coupon_api import AdminCouponApi
+from api.admin_goods_api import AdminCategoryApi, AdminGoodsApi
+from api.admin_user_api import AdminUserApi
 from api.wx_auth_api import WxAuthApi
+from api.wx_catalog_api import WxCatalogApi
+from api.wx_goods_api import WxGoodsApi
 from config.config import Config
 
 
@@ -39,3 +44,35 @@ def wx_token(wx_api):
     body = wx_api.login(Config.WX_USERNAME, Config.WX_PASSWORD).json()
     assert body.get("errno") == 0, f"小程序用户登录失败，无法继续测试: {body}"
     return body["data"]["token"]
+
+
+# ---- 各业务接口对象（无状态，直接给用例用） ----
+
+@pytest.fixture(scope="session")
+def wx_goods_api():
+    return WxGoodsApi()
+
+
+@pytest.fixture(scope="session")
+def wx_catalog_api():
+    return WxCatalogApi()
+
+
+@pytest.fixture(scope="session")
+def admin_goods_api():
+    return AdminGoodsApi()
+
+
+@pytest.fixture(scope="session")
+def admin_category_api():
+    return AdminCategoryApi()
+
+
+@pytest.fixture(scope="session")
+def admin_user_api():
+    return AdminUserApi()
+
+
+@pytest.fixture(scope="session")
+def admin_coupon_api():
+    return AdminCouponApi()
