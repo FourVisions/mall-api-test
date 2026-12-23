@@ -1,0 +1,27 @@
+# 密钥与本地配置
+.env
+*.local
+config/local.py
+config/db.py
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# 测试产物
+allure-results/
+allure-report/
+report.html
+*.log
+
+# IDE
+.idea/
+.vscode/
+
+# 系统文件
+Thumbs.db
+.DS_Store
