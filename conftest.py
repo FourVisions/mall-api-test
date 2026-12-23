@@ -16,10 +16,15 @@ from api.admin_auth_api import AdminAuthApi
 from api.admin_coupon_api import AdminCouponApi
 from api.admin_goods_api import AdminCategoryApi, AdminGoodsApi
 from api.admin_user_api import AdminUserApi
+from api.wx_address_api import WxAddressApi
 from api.wx_auth_api import WxAuthApi
+from api.wx_cart_api import WxCartApi
 from api.wx_catalog_api import WxCatalogApi
+from api.wx_coupon_api import WxCouponApi
 from api.wx_goods_api import WxGoodsApi
+from api.wx_order_api import WxOrderApi
 from config.config import Config
+from utils.db import DB
 
 
 @pytest.fixture(scope="session")
@@ -76,3 +81,31 @@ def admin_user_api():
 @pytest.fixture(scope="session")
 def admin_coupon_api():
     return AdminCouponApi()
+
+
+@pytest.fixture(scope="session")
+def wx_address_api():
+    return WxAddressApi()
+
+
+@pytest.fixture(scope="session")
+def wx_cart_api():
+    return WxCartApi()
+
+
+@pytest.fixture(scope="session")
+def wx_coupon_api():
+    return WxCouponApi()
+
+
+@pytest.fixture(scope="session")
+def wx_order_api():
+    return WxOrderApi()
+
+
+@pytest.fixture(scope="session")
+def db():
+    """数据库连接（pymysql），供数据库断言和测试数据清理使用。"""
+    conn = DB()
+    yield conn
+    conn.close()
